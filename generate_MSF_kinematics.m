@@ -27,6 +27,9 @@ for point=1:n_points
     ds=grad_s_all(point);
     uk=uk_all(:,point);
     vk=vk_all(:,point);
+    [u_0k_at_s,v_0k_at_s]=get_ini_darboux_strain_u0_k_and_v0_k(squeeze(D0_ik_all(:,:,point)),squeeze(pD_ik_ps_all(:,:,point)));
+    u_0k_all(:,point)=u_0k_at_s;
+    v_0k_all(:,point)=v_0k_at_s;
     if point>1
         Ucross_helpermat=zeros(3,3);
         for i=1:3
@@ -38,9 +41,6 @@ for point=1:n_points
             end
         end
         Ucross_helpermat_trans=Ucross_helpermat';
-        [u_0k_at_s,v_0k_at_s]=get_ini_darboux_strain_u0_k_and_v0_k(squeeze(D0_ik_all(:,:,point)),squeeze(pD_ik_ps_all(:,:,point)));
-        u_0k_all(:,point)=u_0k_at_s;
-        v_0k_all(:,point)=v_0k_at_s;
         D_ik_s1=D_ik_all(:,:,point-1);
         norm_uk=max(norm(uk),1e-10);
         helpermat_exp=eye(3)+sin(norm_uk*ds)*Ucross_helpermat_trans/norm_uk+(1-cos(norm_uk*ds))*(Ucross_helpermat_trans*Ucross_helpermat_trans)/(norm_uk^2);
@@ -60,6 +60,8 @@ for point=1:n_points
     ds=grad_s_all(point);
     uk=uk_all(:,point);
     vk=vk_all(:,point);
+    u_0k_at_s=u_0k_all(:,point); % initial strains at this point
+    v_0k_at_s=v_0k_all(:,point);
     for helix=1:n_helix
         theta=theta_helix_0+2*pi*(helix-1)'/n_helix;
         x_k_helix=get_cable_location_x_k(R_helix,omega_helix,theta,s);

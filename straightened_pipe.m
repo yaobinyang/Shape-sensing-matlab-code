@@ -36,7 +36,7 @@ isassigneddir=true;
 assigned_dir=[0,1,0];
 get_frenet_frame_from_cart(s_all,rod_axis_rs,isassigneddir,assigned_dir);
 R_cables=[0.45,0.45,0.45];
-theta_cables=[pi/4,pi/2,3*pi/4];
+theta_cables=-[pi/4,pi/2,3*pi/4];
 omega_cables=[0,0,0];
 n_cables=3;
 %%

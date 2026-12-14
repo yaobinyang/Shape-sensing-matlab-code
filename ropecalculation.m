@@ -12,7 +12,7 @@ assigned_dir=[1,0,0];
 get_frenet_frame_from_cart(s_all,rod_axis_rs,isassigneddir,assigned_dir);
 R_rope=8.84e-3;
 %%
-R_helix=R_rope/sqrt(3);R_straight=R_rope*(1+2/sqrt(3));omega_helix=7.5157;omega_straight=0.073;theta_helix_0=-pi/3;theta_straight_0=0;n_helix=3;n_straight=1;
+R_helix=R_rope/sqrt(3);R_straight=R_rope*(1+2/sqrt(3));omega_helix=7.5157;omega_straight=0.073;theta_helix_0=pi/3;theta_straight_0=0;n_helix=3;n_straight=1;
 %%
 % R_helix=R_rope/sqrt(3);R_straight=R_rope*(1+2/sqrt(3));omega_helix=1;omega_straight=0;theta_helix_0=-pi/3;theta_straight_0=0;n_helix=6;n_straight=4;
 % R_helix=0.01;R_straight=0.005;omega_helix=10.0;omega_straight=0;theta_helix_0=0;theta_straight_0=0;n_helix=6;n_straight=3;
@@ -34,7 +34,7 @@ check_null_space_of_cable(R_helix,R_straight,omega_helix,omega_straight,theta_he
 %
 readlunafile;
 interpstrain;
-helix_cable_strain_all=[strainhelix1;strainhelix2;strainhelix3]*1e-6;
+helix_cable_strain_all=[strainhelix1;strainhelix3;strainhelix2]*1e-6; % in order of increasing angle: pi/3, pi, 5*pi/3
 straight_cable_strain_all=strainstraight0*1e-6;
 % filtercoeff=1e-3;
 % straight_cable_strain_all=lowpass(straight_cable_strain_all',filtercoeff)';

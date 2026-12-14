@@ -13,7 +13,7 @@ get_frenet_frame_from_cart(s_all,rod_axis_rs,isassigneddir,assigned_dir);
 R_cable=sqrt((5.031/2)^2+(4.745/2)^2)*1e-3;
 theta_cable=atan(5.031/4.745);
 %%Stochastic 
-R_helix=R_cable;R_straight=R_cable;omega_helix=0;omega_straight=0;theta_helix_0=-theta_cable-pi/2;theta_straight_0=theta_cable-1*pi/2;n_helix=2;n_straight=1;
+R_helix=R_cable;R_straight=R_cable;omega_helix=0;omega_straight=0;theta_helix_0=theta_cable+pi/2;theta_straight_0=-theta_cable+1*pi/2;n_helix=2;n_straight=1;
 %%
 % R_helix=R_rope/sqrt(3);R_straight=R_rope*(1+2/sqrt(3));omega_helix=1;omega_straight=0;theta_helix_0=-pi/3;theta_straight_0=0;n_helix=6;n_straight=4;
 % R_helix=0.01;R_straight=0.005;omega_helix=10.0;omega_straight=0;theta_helix_0=0;theta_straight_0=0;n_helix=6;n_straight=3;

@@ -137,7 +137,7 @@ The core call (the arbitrary-cable version) is:
 | `s_all` (1×N) | Arc length of the measurement points along the rod [m] |
 | `rod_axis_rs` (3×N) | Initial (undeformed) rod axis coordinates [m] |
 | `isassigneddir`, `assigned_dir` | For a straight initial rod, set `true` and give a reference director, e.g. `[1,0,0]`. For a curved rod, use `false` (Frenet frame) |
-| `R_cables`, `theta_cables`, `omega_cables` (1×n) | Distance of each cable from the rod axis [m], starting angle [rad], helical angular rate [rad/m] (0 for a straight cable) |
+| `R_cables`, `theta_cables`, `omega_cables` (1×n) | Distance of each cable from the rod axis [m], initial phase θ [rad], number of helical turns per metre ω [1/m] (0 for a straight cable). The cable sits at `x1 = R cos(2πωs + θ)`, `x2 = R sin(2πωs + θ)` in the director frame |
 | `cables_strain_all` (n×N) | Measured axial strain of each cable [-] (not µε) |
 | `measure_error_level` | Standard deviation of the strain noise [-] |
 | `plot_figure_id` | Figure number for diagnostic plots (0 for none) |

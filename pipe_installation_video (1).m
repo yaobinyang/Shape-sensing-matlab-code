@@ -88,8 +88,8 @@ get_frenet_frame_from_cart(s_all,rod_axis_rs,isassigneddir,assigned_dir);
 
 %%
 R_cables=[0.45,0.45,0.45];
-%NSZ theta should be minus
-theta_cables=[1*pi/4,pi*3/4,pi/2];
+%NSZ, cables on the upper half of the pipe (d2 points down, so the angles are negative)
+theta_cables=-[1*pi/4,pi*3/4,pi/2];
 omega_cables=[0,0,0];
 n_cables=3;
 [~, fault_index] = min(abs(s-70));
