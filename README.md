@@ -16,155 +16,167 @@ This gives the mean shape *and* its error bounds.
 
 ---
 
-## Papers that use this code
+## Two branches
 
-| Paper | What the code is used for |
+| Branch | What it does |
 |---|---|
-| Yang, Y., Luo, L., Jasiak, M., Wang, C.-C., Chiu, S.-H., & Soga, K. (2025). Cosserat rod-based modeling and stochastic analysis for distributed fiber optics shape-sensing. *Mechanical Systems and Signal Processing*, 241, 113457. [doi:10.1016/j.ymssp.2025.113457](https://doi.org/10.1016/j.ymssp.2025.113457) | Theory, verification on synthetic rods, laboratory validation |
-| Jasiak, M., Yang, Y., et al. Transforming critical water pipelines into seismic fault movement sensors. *Geophysical Research Letters* (in review) | Shape sensing of a buried water pipeline crossing the Hayward Fault (`newclaremont.m`) |
+| **`main`** | The general method of the MSSP paper. Solves for every rod strain the cables can resolve: bending, **twist**, shear and elongation. |
+| **`claremont`** | The buried water pipeline crossing the Hayward Fault (Jasiak et al.). Same solver, but the bending and twist strains **u are held at their initial values** and only the elongation v₃ is solved for. Holds the pipeline data and scripts. |
 
-If you use this code, please cite the Zenodo record (see [Citation](#citation)) and the MSSP paper above.
+Use `main` unless you want the pipeline results.
 
----
-
-## Features
-
-- Shape reconstruction from any number of straight or helical fiber cables at arbitrary positions on the rod cross-section.
-- Straight or arbitrarily curved initial (reference) rod geometry.
-- Linearized and fully nonlinear inversion of cable strains to rod strains.
-- Stochastic error propagation, solved three ways for cross-checking:
-  - an analytical mean/covariance ODE (`Cosserat_analytical_SDE*.m`),
-  - weak Runge–Kutta and Milstein SDE integrators with Monte Carlo samples (`Cosserat_WeakRK_Samples*.m`, `Cosserat_Milstein_Samples.m`).
-- Error bounds (standard deviation) of the reconstructed position vectors.
-- Euler–Bernoulli beam reference solutions for comparison (`EB*.m`, `Beam_noisefree.m`).
+| Paper | Branch |
+|---|---|
+| Yang, Y., Luo, L., Jasiak, M., Wang, C.-C., Chiu, S.-H., & Soga, K. (2025). Cosserat rod-based modeling and stochastic analysis for distributed fiber optics shape-sensing. *Mechanical Systems and Signal Processing*, 241, 113457. [doi:10.1016/j.ymssp.2025.113457](https://doi.org/10.1016/j.ymssp.2025.113457) | `main` |
+| Jasiak, M., Yang, Y., et al. Transforming critical water pipelines into seismic fault movement sensors. *Geophysical Research Letters* (in review) | `claremont` |
 
 ---
 
-## Requirements
+## Getting started
 
-- **MATLAB R2020a or newer** (developed and tested with R2023b).
-- **Optimization Toolbox**, for `fminunc` in the fully nonlinear solver (`fully_nonlinear_least_square_solve_darboux.m`).
-- **Curve Fitting Toolbox**, for `csaps` in the pipeline example (`newclaremont.m`).
-- **Git LFS**, to download the example laboratory data in `nervesenswithvideo/` (the video file is about 600 MB).
-
-No compilation or installation step is needed. All functions are plain `.m` files in the repository root.
-
----
-
-## Getting the code
-
-From Zenodo: download and unzip the archive from the DOI in [Citation](#citation).
-
-From GitHub (with the example data):
+The code was tested with **MATLAB R2023b**. The solver needs no toolbox. Drawing over the
+laboratory video needs the Image Processing Toolbox and a codec for `.MTS` files on your
+operating system; without them the shapes are drawn without video frames.
 
 ```bash
 git lfs install
 git clone https://github.com/yaobinyang/Shape-sensing-matlab-code.git
-cd Shape-sensing-matlab-code
-git lfs pull
 ```
+
+Git LFS downloads the laboratory video (about 600 MB). Without it, the laboratory example
+still runs and only leaves out the video frames.
+
+Run an example from any folder:
+
+| Script | Content | Time |
+|---|---|---|
+| `examples/synthetic_rod.m` | 100 m rod with six helical and three straight cables (Section 3.3). Compares all solvers. | 0.5 min |
+| `examples/mooring_line.m` | Mooring line with one straight and three helical cables (Section 4.3), synthetic strains. Shows what twist does to the shape. | 5 s |
+| `examples/lab_rod.m` | Laboratory test on a commercial 3D sensor (Section 4.2), measured strains and video. Draws the six shapes of Fig. 13. | 0.5 min |
+
+`tests/run_tests.m` checks the whole scheme (about one minute).
 
 ---
 
-## Quick start
-
-Open MATLAB, set the **current folder** to the repository root, and run one of the examples below.
-The scripts use relative paths, so they must be run from the root folder.
-
-### 1. Synthetic example (no data needed, about 10 minutes on a laptop)
+## Using it on your own data
 
 ```matlab
-errortestonexamples
+setup_paths
+s       = 0:0.1:10;                                   % arc length of the gauges along the rod axis [m]
+axis0   = [0*s; 0*s; s];                              % rod before deformation, 3 x N [m]
+cables  = [make_cables(0.02, 0, 0), ...               % one straight cable
+           make_cables(0.01, 5, 2*pi*(0:2)/3)];       % three helical cables, 5 turns per metre
+strain  = ...                                         % 4 x N, one row per cable, not in microstrain
+
+opts = default_options();
+opts.noise_std = 20e-6;
+opts.reference_director = [1 0 0];                    % direction of d1, where cable angle 0 points
+result = shape_sensing(s, axis0, cables, strain, opts);
+
+plot_rod(result)
 ```
 
-The script generates a 100 m rod with a prescribed curvature/twist field.
-It computes the strains that 6 helical and 3 straight fiber cables would measure,
-and adds 20 µε of white measurement noise. It then reconstructs the shape and its error envelope.
-Edit the `%% settings` block at the top to change the rod length, cable layout, or noise level.
+A cable sits at `x1 = R cos(2*pi*omega*s + theta)`, `x2 = R sin(2*pi*omega*s + theta)`, measured
+from director d1 towards d2. `opts.reference_director` sets d1 at the first gauge; if it is left
+empty, a horizontal direction is picked (see `result.D0(:,1,1)`). `help shape_sensing` lists all inputs and results;
+`help default_options` lists all options.
 
-### 2. Laboratory example with three fiber cables and video (`nervesenswithvideo/` data)
+### Which strains are solved for
 
-```matlab
-nervesesens
-```
+With `opts.strains = "auto"` the code takes the first set the cables can resolve at every gauge:
 
-This script reads the OFDR strain files (`*_gages.tsv`) for three cables on a 4 m rod.
-It reconstructs the shape for each frame and plots it next to the synchronized video (`00000.MTS`).
-To play the `.MTS` video, MATLAB's `VideoReader` needs a codec available on your operating system.
-
-### 3. Buried pipeline crossing the Hayward Fault (GRL paper)
-
-```matlab
-newclaremont
-```
-
-This script reproduces the pipeline shape-sensing results of Jasiak et al. (GRL).
-It reads the monthly DSTS (BOTDR) survey data included in this repository in
-`Claremontdata/` (the folder is set by `data_dir` at the top of the script):
-
-| File | Contents |
+| Example layout | Strains solved for |
 |---|---|
-| `Pipe_Strain_N_pipe_temp_comp.csv` | Temperature-compensated axial strain (µε) of the north cable. Rows are positions along the pipe at 0.1 m spacing, columns are survey dates (first row is the date header) |
-| `Pipe_Strain_S_pipe_temp_comp.csv` | Same, for the south cable |
-| `Pipe_Strain_Z_pipe_temp_comp.csv` | Same, for the top (Z) cable |
-| `pipe_coords_xyz_36pipe.csv` | Surveyed x, y, z coordinates of the pipe axis at the same positions |
+| Three straight and three or more helical cables; or two sets of three helical cables with different pitch | u₁ u₂ u₃ v₁ v₂ v₃ |
+| One straight and three helical cables; three straight and one helical cable | u₁ u₂ **u₃** v₃ |
+| Three or more straight cables, not all in one plane with the axis; or helical cables that are all alike | u₁ u₂ v₃ |
+| Two straight cables, not opposite each other | u₁ u₂ (elongation is taken as zero) |
+| One cable; or straight cables all in one plane with the axis, such as two opposite ones | v₃ |
 
-Figures and videos are written to `outputmedia/`. They show the fault-parallel and
-fault-perpendicular pipe displacement accumulated over time, plus Monte Carlo error clouds.
-Key parameters near the top of the script:
-- `measure_error_level`: strain noise
-- `n_samples`: number of Monte Carlo samples (default 100). Set it to `1` for a quick check that everything runs
-- `R_cables`, `theta_cables`: cable radius and angular position on the pipe cross-section
-- `strike`: fault strike
-- `fault_index`: fault location, set by its position `s` along the pipe
+**Two opposite straight cables** measure bending in their own plane only, and `"auto"` then solves for
+elongation alone, with a warning. To get the bending, place them at `theta = 0` and `pi`, point
+`opts.reference_director` at the first one and set `opts.strains = ["u2","v3"]`.
+
+Helical cables that are all alike (same radius and pitch) cannot tell twist from elongation, however
+many there are. Add a straight cable to measure twist. Layouts of two straight and two helical
+cables, or one of each, lose a strain at some positions along the rod; `"auto"` then takes a
+smaller set.
+
+u₁, u₂ are bending, u₃ is twist, v₁, v₂ are shear and v₃ is elongation. Strains that are not
+solved for stay at their initial values. You can also name the strains yourself, for example
+`opts.strains = ["u1","u2","v3"]`. The same set is used for the shape and for its error bound.
+
+### Assumed error of strains that cannot be measured
+
+Straight cables do not react to twist or shear, so the strain noise says nothing about the
+error of these strains. `opts.unresolved_error` assigns one (Section 4.2). The laboratory
+example uses `0.01`, that is 1 % for twist and for each shear strain, which gives a bound of
+about 3 cm at the end of the 4 m rod instead of 2 mm. The default is 0.
+
+Each such strain gets its own white-noise source of this strength, placed in its row of the
+noise matrix C of Eq. (33). So 0.01 means 1 % when averaged over one metre of rod.
+
+### Solvers
+
+| `opts.method` | Result |
+|---|---|
+| `"moments"` (default) | Mean shape and error bound from ODEs (Algorithm 1) |
+| `"piecewise"` | Shape for constant strain in each gauge, exact (Eq. 28), no error bound |
+| `"weak_rk"` | Random shapes, weak order 2.0 Runge-Kutta scheme (Appendix C) |
+| `"milstein"` | Random shapes, Milstein scheme (Eq. 43). Needs many substeps |
+| `"monte_carlo"` | Random strain readings, each solved separately (Algorithm 3) |
+
+`opts.nonlinear = true` solves the full strain equation instead of its linear form, Eq. (23).
+It matters for large deformation: in the 100 m example the linear form is off by 1.1 m, the
+nonlinear one by 3 mm. The full equation uses the Green-Lagrange strain, so convert fiber readings
+`e` (change of length per length) first: `strain = e + e.^2/2`. Below 0.1 % strain the
+difference is negligible.
 
 ---
 
-## Using the solver on your own data
+## Limits
 
-The core call (the arbitrary-cable version) is:
-
-```matlab
-[r_all, D_ik_all, D0_ik_all, u0_k_all, v0_k_all, u_k_all, v_k_all, ...
- Cu_k_all, Cv_k_all, MSE_all] = Cosserat_analytical_SDE_arbitrary( ...
-    R_cables, omega_cables, theta_cables, n_cables, ...
-    s_all, rod_axis_rs, isassigneddir, assigned_dir, ...
-    cables_strain_all, measure_error_level, plot_figure_id, n_substep);
-```
-
-| Input | Meaning |
-|---|---|
-| `s_all` (1×N) | Arc length of the measurement points along the rod [m] |
-| `rod_axis_rs` (3×N) | Initial (undeformed) rod axis coordinates [m] |
-| `isassigneddir`, `assigned_dir` | For a straight initial rod, set `true` and give a reference director, e.g. `[1,0,0]`. For a curved rod, use `false` (Frenet frame) |
-| `R_cables`, `theta_cables`, `omega_cables` (1×n) | Distance of each cable from the rod axis [m], initial phase θ [rad], number of helical turns per metre ω [1/m] (0 for a straight cable). The cable sits at `x1 = R cos(2πωs + θ)`, `x2 = R sin(2πωs + θ)` in the director frame |
-| `cables_strain_all` (n×N) | Measured axial strain of each cable [-] (not µε) |
-| `measure_error_level` | Standard deviation of the strain noise [-] |
-| `plot_figure_id` | Figure number for diagnostic plots (0 for none) |
-| `n_substep` | Integration sub-steps between measurement points |
-
-| Output | Meaning |
-|---|---|
-| `r_all` (3×N) | Reconstructed (deformed) rod axis |
-| `D_ik_all` (3×3×N) | Deformed director frame |
-| `u_k_all`, `v_k_all` | Reconstructed Darboux (bending/twist) and stretch/shear strains |
-| `MSE_all` | Mean squared error of the position vector, i.e. the error bound |
-
-For Monte Carlo verification, call `Cosserat_WeakRK_Samples_arbitrary(..., n_samples)` with the same inputs plus a sample count.
+- The cable direction is that of a helix on a *straight* rod (Eq. 15). This is exact for
+  straight cables, and for helical cables if the rod is straight before deformation. For
+  helical cables on an initially curved rod it is an approximation.
+- The first gauge is the fixed point. `align_at_point` moves a shape so that another gauge is
+  fixed, but `rms_error` still refers to the first one; `help align_at_point` explains how to get
+  a bound about another gauge.
 
 ---
 
-## Repository map
+## Code map
 
-| Group | Files |
+| Folder | Content |
 |---|---|
-| Example / driver scripts | `errortestonexamples.m`, `nervesesens.m`, `newclaremont.m`, `ropecalculation*.m`, `revisitaypile.m`, `pipe_installation_video.m` |
-| Stochastic Cosserat solvers | `Cosserat_analytical_SDE*.m`, `Cosserat_WeakRK*.m`, `Cosserat_Milstein*.m`, `Cosserat_noisefree_approx*.m`, `Cosserat_analytical*.m`, `Cosserat_simulation*.m`, `Fully_nonlin_*.m` |
-| Strain inversion | `nonlinear_least_square_solve_darboux*.m`, `fully_nonlinear_least_square_solve_darboux.m`, `nonlin_rod_assymbling_matrixs*.m`, `nonlinear_get_error_matrix*.m`, `partial_cablestrain_partial_darboux.m` |
-| Kinematics and geometry helpers | `get_*.m`, `generate_MSF_kinematics.m`, `generate_MSF_strains.m`, `direct_compute_cable_strain_E_tau_tau.m`, `on_tau_strain.m`, `rotate_*.m`, `Tensorhelper*.m`, `rand2pmat.m`, `rand3p.m`, `check_null_space_of_cable.m` |
-| Beam reference solutions | `Beam_noisefree.m`, `EBbeam_noisefree_approx.m`, `EB_analytical_Montecarlo.m` |
-| Data readers and plotting | `read*.m`, `interpstrain*.m`, `plot*.m`, `movienevesens.m`, `processvideonervesens.m` |
-| Exploratory / project-specific scripts | `checklateral*.m`, `claremontchecklateral_*.m`, `pipe_revisit_rawdata.m`, `straightened_pipe.m`, `test.m`. These read project data that is not part of this repository |
+| `src/` | `shape_sensing.m` (start here), `default_options.m` |
+| `src/cables/` | Cable layout and position |
+| `src/strain/` | Cable strain, its derivatives, choice of strains, least-squares solution |
+| `src/rod/` | Initial directors and strains, integration of the rod equations, beam solution for comparison |
+| `src/noise/` | Noise matrix, error-bound ODEs, random samples |
+| `src/plotting/` | Figures |
+| `examples/`, `tests/`, `data/` | Examples, tests, laboratory data |
+
+Comments give the equation numbers of the MSSP paper. "Corrected" marks equations with a
+misprint in the article. The paper writes one director per *row* of D; the code stores one per
+*column*.
+
+---
+
+## Changes since version 1.1
+
+The code was restructured. The old scripts, all in one folder, are in the Git history up to
+commit `6842451`. These errors were fixed:
+
+- **Twist and bending.** The solver for freely placed cables returned elongation only, and twist
+  was left out for fewer than six cables. Both are now solved for where the cables allow it.
+- **Noise of a reduced strain set.** The error bound could use a different set of strains than
+  the shape. Both now use the same set.
+- **Weak Runge-Kutta scheme.** The support values U were built from R instead of Y, one sum was
+  overwritten, and the strains were taken at the end of each step only.
+- **Milstein scheme.** One term was multiplied by ΔW instead of Δs.
+- **Error-bound ODEs.** The bound was the difference of two large numbers, which made small
+  bounds inaccurate. The covariance is now integrated directly.
 
 ---
 
@@ -172,7 +184,7 @@ For Monte Carlo verification, call `Cosserat_WeakRK_Samples_arbitrary(..., n_sam
 
 Please cite the archived version of this code:
 
-> Yang, Y. (2026). *Cosserat Rod Shape Sensing for Distributed Fiber Optic Sensors: MATLAB Code with Stochastic Error Propagation* [Collection]. Zenodo. https://doi.org/10.5281/zenodo.20028773
+> Yang, Y. (2026). *Cosserat Rod Shape Sensing for Distributed Fiber Optic Sensors: MATLAB Code with Stochastic Error Propagation* [Computer software]. Zenodo. https://doi.org/10.5281/zenodo.20028773
 
 (This DOI always resolves to the latest version; each release also has its own version DOI on the Zenodo page.)
 
