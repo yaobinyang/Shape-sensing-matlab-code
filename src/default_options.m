@@ -1,6 +1,10 @@
 function opts = default_options()
 % Default settings for shape_sensing. Change the fields you need and pass the struct on.
 %
+% BRANCH "claremont": the default here is strains = "v3". Bending and twist (u) and shear
+% (v1, v2) stay at their initial values, and only the elongation v3 is solved for.
+% The branch "main" uses strains = "auto".
+%
 %   strains             Darboux strains to solve for. "auto" solves for as many as the
 %                       cables can resolve, twist included (see choose_strains). Or list
 %                       them, e.g. ["u1","u2","v3"]. Strains that are not listed stay at
@@ -22,7 +26,7 @@ function opts = default_options()
 %                       strain = e + e.^2/2. Leave them as they are for nonlinear = false.
 %   reference_director  direction of d1 at the first point, where cable angle 0 points;
 %                       [] picks a horizontal direction (see result.D0)
-opts.strains = "auto";
+opts.strains = "v3";                                               % branch claremont: u is fixed
 opts.method = "moments";
 opts.noise_std = 0;
 opts.unresolved_error = 0;
