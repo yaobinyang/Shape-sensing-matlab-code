@@ -28,7 +28,8 @@ Use `main` unless you want the pipeline results.
 | Paper | Branch |
 |---|---|
 | Yang, Y., Luo, L., Jasiak, M., Wang, C.-C., Chiu, S.-H., & Soga, K. (2025). Cosserat rod-based modeling and stochastic analysis for distributed fiber optics shape-sensing. *Mechanical Systems and Signal Processing*, 241, 113457. [doi:10.1016/j.ymssp.2025.113457](https://doi.org/10.1016/j.ymssp.2025.113457) | `main` |
-| Jasiak, M., Yang, Y., et al. Transforming critical water pipelines into seismic fault movement sensors. *Geophysical Research Letters* (in review) | `claremont` |
+| Jasiak, M., Yang, Y., Wang, C.-C., Chiu, S.-H., Luo, L., Hubbard, P., Xu, Y., Zhang, Y., Bürgmann, R., & Soga, K. (2026). Transforming critical water pipelines into seismic fault movement sensors. *Geophysical Research Letters*, 53(22), e2026GL123978. [doi:10.1029/2026GL123978](https://doi.org/10.1029/2026GL123978) | `claremont` |
+| Shin, G.-B., Yang, Y., Pelecanos, L., Mevoli, F. A., Yeskoo, A., Shantz, T., & Soga, K. (2026). Distributed fiber optic sensing for monitoring piles under eccentric load. *Journal of Geotechnical and Geoenvironmental Engineering*, 152(9), 04026089. [doi:10.1061/JGGEFK.GTENG-14998](https://doi.org/10.1061/JGGEFK.GTENG-14998) | `main` (method only; the pile data are not included) |
 
 ---
 
