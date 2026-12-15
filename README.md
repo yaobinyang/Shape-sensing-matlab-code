@@ -2,8 +2,9 @@
 
 MATLAB code and data for the buried water pipeline crossing the Hayward Fault, used in
 
-> Jasiak, M., Yang, Y., et al. Transforming critical water pipelines into seismic fault movement
-> sensors. *Geophysical Research Letters* (in review).
+> Jasiak, M., Yang, Y., Wang, C.-C., Chiu, S.-H., Luo, L., Hubbard, P., Xu, Y., Zhang, Y., Bürgmann, R.,
+> & Soga, K. (2026). Transforming critical water pipelines into seismic fault movement sensors.
+> *Geophysical Research Letters*, 53(22), e2026GL123978. https://doi.org/10.1029/2026GL123978
 
 > **On this branch the strains u are fixed.** The bending strains u₁, u₂ and the twist u₃ of the
 > pipe stay at their initial values u⁰, and the shear strains v₁, v₂ stay at zero. Only the

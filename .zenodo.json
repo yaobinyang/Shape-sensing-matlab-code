@@ -1,7 +1,7 @@
 {
   "title": "Cosserat Rod Shape Sensing for Distributed Fiber Optic Sensors: Claremont Pipeline Crossing the Hayward Fault (MATLAB Code and Data)",
   "upload_type": "software",
-  "description": "<p>MATLAB code and data for the buried water pipeline crossing the Hayward Fault, used in Jasiak et al., Geophysical Research Letters (in review). The displacement of the pipeline is reconstructed from the strain of three distributed fiber optic cables in 31 surveys.</p><p>The pipeline is modelled as a Cosserat rod whose bending and twist strains u are fixed at their initial values; only the elongation is solved for. The general method, which also solves for bending, twist and shear, is the main version of this software. See README.md for instructions (<code>examples/claremont.m</code>).</p>",
+  "description": "<p>MATLAB code and data for the buried water pipeline crossing the Hayward Fault, used in Jasiak et al., Geophysical Research Letters 53 (2026) e2026GL123978. The displacement of the pipeline is reconstructed from the strain of three distributed fiber optic cables in 31 surveys.</p><p>The pipeline is modelled as a Cosserat rod whose bending and twist strains u are fixed at their initial values; only the elongation is solved for. The general method, which also solves for bending, twist and shear, is the main version of this software. See README.md for instructions (<code>examples/claremont.m</code>).</p>",
   "creators": [
     {
       "name": "Yang, Yaobin",
@@ -19,6 +19,12 @@
     "MATLAB"
   ],
   "related_identifiers": [
+    {
+      "identifier": "10.1029/2026GL123978",
+      "relation": "isSupplementTo",
+      "resource_type": "publication-article",
+      "scheme": "doi"
+    },
     {
       "identifier": "10.1016/j.ymssp.2025.113457",
       "relation": "isSupplementTo",
